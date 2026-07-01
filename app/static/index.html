@@ -1,0 +1,13 @@
+<!doctype html><html><body style="font-family:sans-serif;max-width:40rem;margin:4rem auto">
+    <h1>TinyRAG</h1>
+    <button onclick="ask()">Ask</button>
+    <pre id="out"></pre>
+    <script>
+    async function ask(){
+      document.getElementById('out').textContent = '...';
+      const r = await fetch('/ask', {method:'POST'});   // calls your API
+      const d = await r.json();
+      document.getElementById('out').textContent = d.answer;
+    }
+    </script>
+    </body></html>

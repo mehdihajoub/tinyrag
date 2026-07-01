@@ -1,0 +1,1 @@
+TinyRAG is a demo app. It answers one fixed question using retrieval-augmented generation.
