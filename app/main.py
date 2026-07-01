@@ -1,11 +1,16 @@
 import os
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
-from anthropic import Anthropic
+from openai import OpenAI
 from .rag import index_docs, retrieve
 
 app = FastAPI()
-client = Anthropic(api_key = os.environ['ANTHROPIC_API_KEY'])
+# OpenRouter speaks the OpenAI API format, so we use the OpenAI SDK but point
+# its base_url at OpenRouter. Same library, different endpoint + key.
+client = OpenAI(
+    base_url="https://openrouter.ai/api/v1",
+    api_key=os.environ["OPENROUTER_API_KEY"],
+)
 QUESTION = "What is TinyRAG and why is it built?"
 
 @app.on_event("startup")
@@ -19,12 +24,12 @@ def health():
 @app.post("/ask")
 def ask():
     context = "\n".join(retrieve(QUESTION))         # 1. retrieve
-    msg = client.messages.create(                   # 2. generate
-        model="claude-haiku-4-5-20251001",          # confirm current string at docs.claude.com
+    resp = client.chat.completions.create(          # 2. generate (OpenAI-format call)
+        model="anthropic/claude-haiku-4.5",          # OpenRouter model slug — see openrouter.ai/models
         max_tokens=300,
         messages=[{"role": "user",
                    "content": f"Using only this context:\n{context}\n\nAnswer: {QUESTION}"}],
     )
-    return {"question": QUESTION, "answer": msg.content[0].text}
+    return {"question": QUESTION, "answer": resp.choices[0].message.content}
 
 app.mount("/", StaticFiles(directory="app/static", html=True), name="static")
