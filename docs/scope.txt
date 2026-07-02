@@ -1,0 +1,1 @@
+The app is intentionally trivial so the focus stays on infrastructure and delivery.
