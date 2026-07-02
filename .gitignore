@@ -1,4 +1,6 @@
 .env
+backup.sql
+*.sql.gz
 __pycache__/
 *.pyc
 .venv/

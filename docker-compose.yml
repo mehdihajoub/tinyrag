@@ -18,7 +18,7 @@ services:
     build: .
     ports: ["8000:8000"]
     environment:
-      DATABASE_URL: postgresql://tinyrag:tinyrag@db:5432/tinyrag
+      DATABASE_URL: postgresql://app:app@db:5432/tinyrag
       OPENROUTER_API_KEY: ${OPENROUTER_API_KEY}
     depends_on:
       db:
