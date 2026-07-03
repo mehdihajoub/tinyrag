@@ -1,9 +1,17 @@
 import os
+import sys
 import logging
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 from openai import OpenAI
 from .rag import index_docs, retrieve
+
+# Structured (JSON) logs to stdout, so a log system can parse and search them.
+logging.basicConfig(
+    stream=sys.stdout,
+    level=logging.INFO,
+    format='{"level":"%(levelname)s","msg":"%(message)s"}',
+)
 
 app = FastAPI()
 QUESTION = "What is TinyRAG and why is it built?"
@@ -29,6 +37,7 @@ def health():
 
 @app.post("/ask")
 def ask():
+    logging.info("answering question")
     context = "\n".join(retrieve(QUESTION))         # 1. retrieve
     resp = get_client().chat.completions.create(    # 2. generate (OpenAI-format call)
         model="anthropic/claude-haiku-4.5",          # OpenRouter model slug — see openrouter.ai/models
