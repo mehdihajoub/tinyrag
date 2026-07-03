@@ -11,6 +11,9 @@ dependencies = [
     "psycopg[binary]>=3.2",
     "pgvector>=0.3",
 ]
+[tool.pytest.ini_options]
+pythonpath = ["."]
+
 [dependency-groups]
 dev = [
     "pytest>=8",
