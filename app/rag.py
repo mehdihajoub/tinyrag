@@ -3,8 +3,17 @@ from sentence_transformers import SentenceTransformer
 import psycopg
 from pgvector.psycopg import register_vector
 
-DB_URL = os.environ["DATABASE_URL"]
-_model = SentenceTransformer("all-MiniLM-L6-v2")  # local, free, 384-dimensional
+# .get() returns None if unset, so importing this file never crashes.
+# The real value is needed only when we actually connect (in connect()).
+DB_URL = os.environ.get("DATABASE_URL")
+
+# Lazy: load the embedding model on first use, not at import.
+_model = None
+def _get_model():
+    global _model
+    if _model is None:
+        _model = SentenceTransformer("all-MiniLM-L6-v2")  # local, free, 384-dim
+    return _model
 
 def connect():
     conn = psycopg.connect(DB_URL)
@@ -12,7 +21,7 @@ def connect():
     return conn
 
 def embed(text: str):
-    return _model.encode(text)     # turns text into a 384-number vector
+    return _get_model().encode(text)   # turns text into a 384-number vector
 
 def index_docs(folder="docs"):
     with connect() as conn, conn.cursor() as cur:
